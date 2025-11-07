@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高风险区域预警分析报告</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <style>
+        .report-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .report-header {
+            background: linear-gradient(135deg, #2E8B57 0%, #32CD32 50%, #90EE90 100%);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .report-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(46, 139, 87, 0.9) 0%, rgba(50, 205, 50, 0.8) 50%, rgba(144, 238, 144, 0.7) 100%);
+            z-index: 1;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .title-section {
+            flex: 1;
+        }
+        
+        .report-title {
+            font-size: 2.8rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 15px;
+            font-weight: 700;
+            line-height: 1.2;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .report-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+        
+        .meta-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 300px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .meta-item i {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        .meta-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .meta-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .meta-value {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.3;
+        }
+        
+        .report-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .warning-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .warning-card {
+            background: var(--light-color);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .warning-card.high::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--danger-color);
+        }
+        
+        .warning-card.medium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--warning-color);
+        }
+        
+        .warning-card.low::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--success-color);
+        }
+        
+        .warning-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .warning-number.high {
+            color: var(--danger-color);
+        }
+        
+        .warning-number.medium {
+            color: var(--warning-color);
+        }
+        
+        .warning-number.low {
+            color: var(--success-color);
+        }
+        
+        .warning-label {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+        
+        .warning-description {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+        
+        .high-risk-areas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .area-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .area-card:hover {
+            border-color: var(--danger-color);
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .area-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .area-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .risk-level {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: rgba(220, 20, 60, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .area-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            text-align: center;
+            padding: 10px;
+            background: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .detail-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .area-description {
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .area-species {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .species-tag {
+            padding: 4px 8px;
+            background: rgba(220, 20, 60, 0.1);
+            color: var(--danger-color);
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        
+        .warning-events {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .event-item {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .event-item:hover {
+            border-color: var(--warning-color);
+            box-shadow: 0 5px 15px rgba(255, 165, 0, 0.1);
+        }
+        
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .event-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .event-time {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .event-content {
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .event-location {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .event-location i {
+            color: var(--primary-color);
+        }
+        
+        .emergency-measures {
+            background: var(--light-color);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .measure-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .measure-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .measure-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .measure-content h4 {
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+        
+        .measure-content p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .back-button:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .report-container {
+                padding: 15px;
+            }
+            
+            .report-header {
+                padding: 25px 20px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 25px;
+                text-align: center;
+            }
+            
+            .report-title {
+                font-size: 2rem;
+                line-height: 1.3;
+            }
+            
+            .report-subtitle {
+                font-size: 1rem;
+            }
+            
+            .meta-section {
+                min-width: auto;
+                width: 100%;
+            }
+            
+            .meta-item {
+                justify-content: center;
+            }
+            
+            .warning-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .high-risk-areas {
+                grid-template-columns: 1fr;
+            }
+            
+            .area-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="padding: 40px 20px;">
+        <a href="index.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            返回主页
+        </a>
+        
+        <div class="report-container">
+            <div class="report-header">
+                <div class="header-content">
+                    <div class="title-section">
+                        <h1 class="report-title">高风险区域预警分析报告</h1>
+                        <p class="report-subtitle">High-Risk Area Warning Analysis Report</p>
+                    </div>
+                    <div class="meta-section">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <div class="meta-content">
+                                <span class="meta-label">报告期间:</span>
+                                <span class="meta-value">2024年12月1日 - 2024年12月31日</span>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <div class="meta-content">
+                                <span class="meta-label">报告单位:</span>
+                                <span class="meta-value">广西外来物种监测中心</span>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <div class="meta-content">
+                                <span class="meta-label">生成时间:</span>
+                                <span class="meta-value">2024年12月31日</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预警概览 -->
+            <div class="report-section">
+                <h2 class="section-title">⚠️ 预警概览</h2>
+                <div class="warning-overview">
+                    <div class="warning-card high">
+                        <div class="warning-number high">5</div>
+                        <div class="warning-label">高风险区域</div>
+                        <div class="warning-description">需要立即采取防控措施的重点区域</div>
+                    </div>
+                    <div class="warning-card medium">
+                        <div class="warning-number medium">12</div>
+                        <div class="warning-label">预警事件</div>
+                        <div class="warning-description">本月发生的各类预警事件总数</div>
+                    </div>
+                    <div class="warning-card low">
+                        <div class="warning-number low">3</div>
+                        <div class="warning-label">已处理事件</div>
+                        <div class="warning-description">已完成应急处理的事件数量</div>
+                    </div>
+                    <div class="warning-card">
+                        <div class="warning-number" style="color: var(--primary-color);">9</div>
+                        <div class="warning-label">待处理事件</div>
+                        <div class="warning-description">需要持续关注和处理的事件</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 高风险区域详情 -->
+            <div class="report-section">
+                <h2 class="section-title">🔥 高风险区域详情</h2>
+                <div class="high-risk-areas">
+                    <div class="area-card">
+                        <div class="area-header">
+                            <h3 class="area-name">南宁市青秀区</h3>
+                            <span class="risk-level">极高风险</span>
+                        </div>
+                        <div class="area-details">
+                            <div class="detail-item">
+                                <div class="detail-number">3</div>
+                                <div class="detail-label">入侵物种</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">15</div>
+                                <div class="detail-label">监测点位</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">8</div>
+                                <div class="detail-label">预警事件</div>
+                            </div>
+                        </div>
+                        <p class="area-description">
+                            作为南宁市中心城区，人口密集，经济活动频繁。红火蚁、福寿螺等高风险物种
+                            在此区域快速扩散，已对当地生态系统和居民生活造成严重影响。
+                        </p>
+                        <div class="area-species">
+                            <span class="species-tag">红火蚁</span>
+                            <span class="species-tag">福寿螺</span>
+                            <span class="species-tag">水葫芦</span>
+                        </div>
+                    </div>
+
+                    <div class="area-card">
+                        <div class="area-header">
+                            <h3 class="area-name">桂林市秀峰区</h3>
+                            <span class="risk-level">高风险</span>
+                        </div>
+                        <div class="area-details">
+                            <div class="detail-item">
+                                <div class="detail-number">2</div>
+                                <div class="detail-label">入侵物种</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">12</div>
+                                <div class="detail-label">监测点位</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">5</div>
+                                <div class="detail-label">预警事件</div>
+                            </div>
+                        </div>
+                        <p class="area-description">
+                            旅游热点区域，外来物种通过游客携带和货物运输传入风险较高。
+                            福寿螺在漓江流域快速繁殖，对水生生态系统造成威胁。
+                        </p>
+                        <div class="area-species">
+                            <span class="species-tag">福寿螺</span>
+                            <span class="species-tag">水葫芦</span>
+                        </div>
+                    </div>
+
+                    <div class="area-card">
+                        <div class="area-header">
+                            <h3 class="area-name">柳州市城中区</h3>
+                            <span class="risk-level">高风险</span>
+                        </div>
+                        <div class="area-details">
+                            <div class="detail-item">
+                                <div class="detail-number">2</div>
+                                <div class="detail-label">入侵物种</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">10</div>
+                                <div class="detail-label">监测点位</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">4</div>
+                                <div class="detail-label">预警事件</div>
+                            </div>
+                        </div>
+                        <p class="area-description">
+                            工业重镇，物流运输频繁，外来物种传入风险较高。
+                            水葫芦在柳江流域扩散，影响航运和水生生态系统。
+                        </p>
+                        <div class="area-species">
+                            <span class="species-tag">水葫芦</span>
+                            <span class="species-tag">加拿大一枝黄花</span>
+                        </div>
+                    </div>
+
+                    <div class="area-card">
+                        <div class="area-header">
+                            <h3 class="area-name">北海市海城区</h3>
+                            <span class="risk-level">高风险</span>
+                        </div>
+                        <div class="area-details">
+                            <div class="detail-item">
+                                <div class="detail-number">2</div>
+                                <div class="detail-label">入侵物种</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">8</div>
+                                <div class="detail-label">监测点位</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">3</div>
+                                <div class="detail-label">预警事件</div>
+                            </div>
+                        </div>
+                        <p class="area-description">
+                            沿海城市，国际贸易港口，外来物种通过海运传入风险较高。
+                            福寿螺在沿海湿地快速繁殖，对红树林生态系统造成威胁。
+                        </p>
+                        <div class="area-species">
+                            <span class="species-tag">福寿螺</span>
+                            <span class="species-tag">水葫芦</span>
+                        </div>
+                    </div>
+
+                    <div class="area-card">
+                        <div class="area-header">
+                            <h3 class="area-name">梧州市万秀区</h3>
+                            <span class="risk-level">高风险</span>
+                        </div>
+                        <div class="area-details">
+                            <div class="detail-item">
+                                <div class="detail-number">1</div>
+                                <div class="detail-label">入侵物种</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">6</div>
+                                <div class="detail-label">监测点位</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-number">2</div>
+                                <div class="detail-label">预警事件</div>
+                            </div>
+                        </div>
+                        <p class="area-description">
+                            西江流域重要城市，水运交通发达，外来物种通过水路传播风险较高。
+                            水葫芦在西江流域扩散，影响航运和水生生态系统。
+                        </p>
+                        <div class="area-species">
+                            <span class="species-tag">水葫芦</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预警事件详情 -->
+            <div class="report-section">
+                <h2 class="section-title">🚨 预警事件详情</h2>
+                <div class="warning-events">
+                    <div class="event-item">
+                        <div class="event-header">
+                            <h3 class="event-title">红火蚁大规模入侵</h3>
+                            <span class="event-time">2024-12-15 14:30</span>
+                        </div>
+                        <p class="event-content">
+                            南宁市青秀区发现红火蚁大规模入侵，已形成多个蚁巢，对当地居民和生态系统
+                            造成严重威胁。需要立即采取化学防控措施。
+                        </p>
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>南宁市青秀区民族大道</span>
+                        </div>
+                    </div>
+
+                    <div class="event-item">
+                        <div class="event-header">
+                            <h3 class="event-title">福寿螺快速繁殖</h3>
+                            <span class="event-time">2024-12-12 09:15</span>
+                        </div>
+                        <p class="event-content">
+                            桂林市秀峰区漓江流域发现福寿螺快速繁殖，密度已达到警戒水平，
+                            对水生生态系统和农业造成威胁。
+                        </p>
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>桂林市秀峰区漓江流域</span>
+                        </div>
+                    </div>
+
+                    <div class="event-item">
+                        <div class="event-header">
+                            <h3 class="event-title">水葫芦堵塞河道</h3>
+                            <span class="event-time">2024-12-10 16:45</span>
+                        </div>
+                        <p class="event-content">
+                            柳州市城中区柳江流域水葫芦大量繁殖，已开始堵塞河道，
+                            影响航运和防洪安全，需要及时清理。
+                        </p>
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>柳州市城中区柳江流域</span>
+                        </div>
+                    </div>
+
+                    <div class="event-item">
+                        <div class="event-header">
+                            <h3 class="event-title">加拿大一枝黄花扩散</h3>
+                            <span class="event-time">2024-12-08 11:20</span>
+                        </div>
+                        <p class="event-content">
+                            贵港市港北区发现加拿大一枝黄花快速扩散，已影响当地生物多样性，
+                            需要采取生物防控措施。
+                        </p>
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>贵港市港北区</span>
+                        </div>
+                    </div>
+
+                    <div class="event-item">
+                        <div class="event-header">
+                            <h3 class="event-title">紫茎泽兰入侵山区</h3>
+                            <span class="event-time">2024-12-05 13:10</span>
+                        </div>
+                        <p class="event-content">
+                            百色市右江区山区发现紫茎泽兰入侵，已开始影响当地植被，
+                            需要加强监测和防控。
+                        </p>
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>百色市右江区</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 应急处理措施 -->
+            <div class="report-section">
+                <h2 class="section-title">🚑 应急处理措施</h2>
+                <div class="emergency-measures">
+                    <div class="measure-item">
+                        <div class="measure-icon">
+                            <i class="fas fa-fire-extinguisher"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>立即隔离</h4>
+                            <p>对发现高风险外来物种的区域立即进行隔离，防止进一步扩散。
+                               设置警戒线，限制人员和车辆进入，避免人为传播。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="measure-item">
+                        <div class="measure-icon">
+                            <i class="fas fa-spray-can"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>化学防控</h4>
+                            <p>对红火蚁等高风险物种立即使用高效低毒的化学药剂进行防控。
+                               选择合适的时间和天气条件，确保防控效果最大化。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="measure-item">
+                        <div class="measure-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>人员疏散</h4>
+                            <p>对受威胁区域的居民进行必要的疏散和防护教育，
+                               提供防护用品，确保人员安全。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="measure-item">
+                        <div class="measure-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>扩大监测</h4>
+                            <p>在发现区域周边扩大监测范围，增加监测频次，
+                                及时发现新的入侵点，防止遗漏。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 长期防控策略 -->
+            <div class="report-section">
+                <h2 class="section-title">🛡️ 长期防控策略</h2>
+                <div class="emergency-measures">
+                    <div class="measure-item">
+                        <div class="measure-icon" style="background: var(--primary-color);">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>建立预警系统</h4>
+                            <p>建立完善的外来物种入侵预警系统，利用物联网、人工智能等技术，
+                               实现实时监测和自动预警，提高响应速度。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="measure-item">
+                        <div class="measure-icon" style="background: var(--primary-color);">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>完善监测网络</h4>
+                            <p>在重点区域建立更密集的监测网络，增加监测点位和监测频次，
+                               形成全覆盖、无死角的监测体系。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="measure-item">
+                        <div class="measure-icon" style="background: var(--primary-color);">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>加强人员培训</h4>
+                            <p>定期开展外来物种识别和防控技术培训，提高专业人员的技术水平，
+                               建立专业的防控队伍。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="measure-item">
+                        <div class="measure-icon" style="background: var(--primary-color);">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <div class="measure-content">
+                            <h4>区域协作</h4>
+                            <p>与周边省份和东盟国家建立协作机制，共享监测数据和防控经验，
+                               共同应对外来物种入侵挑战。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2024年12月广西外来物种监测报告</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .report-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .report-header {
+            background: linear-gradient(135deg, #2E8B57 0%, #32CD32 50%, #90EE90 100%);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .report-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(46, 139, 87, 0.9) 0%, rgba(50, 205, 50, 0.8) 50%, rgba(144, 238, 144, 0.7) 100%);
+            z-index: 1;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .title-section {
+            flex: 1;
+        }
+        
+        .report-title {
+            font-size: 2.8rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 15px;
+            font-weight: 700;
+            line-height: 1.2;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .report-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+        
+        .meta-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 300px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .meta-item i {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        .meta-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .meta-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .meta-value {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.3;
+        }
+        
+        .report-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(46, 139, 87, 0.2);
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .stat-change {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            padding: 4px 8px;
+            background: var(--light-color);
+            border-radius: 12px;
+            display: inline-block;
+        }
+        
+        .species-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .species-item {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .species-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .species-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 8px 25px rgba(46, 139, 87, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .species-item:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .species-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .species-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .risk-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid;
+            transition: all 0.3s ease;
+        }
+        
+        .risk-high {
+            background: rgba(220, 20, 60, 0.1);
+            color: var(--danger-color);
+            border-color: rgba(220, 20, 60, 0.3);
+        }
+        
+        .risk-medium {
+            background: rgba(255, 165, 0, 0.1);
+            color: var(--warning-color);
+            border-color: rgba(255, 165, 0, 0.3);
+        }
+        
+        .risk-low {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+            border-color: rgba(40, 167, 69, 0.3);
+        }
+        
+        .species-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .detail-item i {
+            color: var(--primary-color);
+            width: 16px;
+        }
+        
+        .species-description {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        .recommendations {
+            background: linear-gradient(135deg, rgba(46, 139, 87, 0.05) 0%, rgba(50, 205, 50, 0.05) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .recommendation-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .recommendation-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .recommendation-content h4 {
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+        
+        .recommendation-content p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .back-button:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .report-container {
+                padding: 15px;
+            }
+            
+            .report-header {
+                padding: 25px 20px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 25px;
+                text-align: center;
+            }
+            
+            .report-title {
+                font-size: 2rem;
+                line-height: 1.3;
+            }
+            
+            .report-subtitle {
+                font-size: 1rem;
+            }
+            
+            .meta-section {
+                min-width: auto;
+                width: 100%;
+            }
+            
+            .meta-item {
+                justify-content: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .species-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .species-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="padding: 40px 20px;">
+        <a href="index.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            返回主页
+        </a>
+        
+        <div class="report-container">
+            <div class="report-header">
+                <div class="header-content">
+                    <div class="title-section">
+                        <h1 class="report-title">2024年12月广西外来物种监测报告</h1>
+                        <p class="report-subtitle">Monthly Monitoring Report for Invasive Species in Guangxi</p>
+                    </div>
+                    <div class="meta-section">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <div class="meta-content">
+                                <span class="meta-label">报告期间:</span>
+                                <span class="meta-value">2024年12月1日 - 2024年12月31日</span>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <div class="meta-content">
+                                <span class="meta-label">报告单位:</span>
+                                <span class="meta-value">广西外来物种监测中心</span>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <div class="meta-content">
+                                <span class="meta-label">生成时间:</span>
+                                <span class="meta-value">2024年12月31日</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 监测概况 -->
+            <div class="report-section">
+                <h2 class="section-title">📊 监测概况</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">23</div>
+                        <div class="stat-label">新发现物种</div>
+                        <div class="stat-change">较上月增加 5 种 (+27.8%)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">156</div>
+                        <div class="stat-label">监测点位</div>
+                        <div class="stat-change">较上月增加 12 个 (+8.3%)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">涉及地市</div>
+                        <div class="stat-change">覆盖广西主要城市</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">45</div>
+                        <div class="stat-label">预警事件</div>
+                        <div class="stat-change">较上月增加 8 起 (+21.6%)</div>
+                    </div>
+                </div>
+                
+                <p style="color: var(--text-light); line-height: 1.6; margin-bottom: 20px;">
+                    2024年12月，广西外来物种监测工作持续加强，监测网络进一步完善。本月新增监测点位12个，
+                    主要集中在南宁、桂林、柳州等人口密集区域。新发现的23种外来物种中，有5种被评估为高风险等级，
+                    需要重点关注和防控。
+                </p>
+            </div>
+
+            <!-- 新发现物种详情 -->
+            <div class="report-section">
+                <h2 class="section-title">🔍 新发现物种详情</h2>
+                <div class="species-list">
+                    <div class="species-item">
+                        <div class="species-header">
+                            <h3 class="species-name">红火蚁 (Solenopsis invicta)</h3>
+                            <span class="risk-badge risk-high">极高风险</span>
+                        </div>
+                        <div class="species-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>发现地点：南宁市青秀区、桂林市秀峰区</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>发现时间：2024年12月15日</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>潜在危害：生态系统破坏、人类健康威胁</span>
+                            </div>
+                        </div>
+                        <p class="species-description">
+                            红火蚁原产于南美洲，具有极强的攻击性和繁殖能力。本次发现的种群规模较大，
+                            已对当地生态系统造成一定影响，需要立即采取防控措施。
+                        </p>
+                    </div>
+
+                    <div class="species-item">
+                        <div class="species-header">
+                            <h3 class="species-name">福寿螺 (Pomacea canaliculata)</h3>
+                            <span class="risk-badge risk-high">高风险</span>
+                        </div>
+                        <div class="species-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>发现地点：柳州市柳江区、梧州市万秀区</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>发现时间：2024年12月8日</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>潜在危害：农业损失、寄生虫传播</span>
+                            </div>
+                        </div>
+                        <p class="species-description">
+                            福寿螺在广西多个地区的水域中发现，繁殖速度快，对水稻等农作物造成严重危害。
+                            同时是广州管圆线虫的中间宿主，存在公共卫生风险。
+                        </p>
+                    </div>
+
+                    <div class="species-item">
+                        <div class="species-header">
+                            <h3 class="species-name">水葫芦 (Eichhornia crassipes)</h3>
+                            <span class="risk-badge risk-medium">中风险</span>
+                        </div>
+                        <div class="species-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>发现地点：北海市海城区、钦州市钦南区</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>发现时间：2024年12月22日</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>潜在危害：河道堵塞、水生生态系统破坏</span>
+                            </div>
+                        </div>
+                        <p class="species-description">
+                            水葫芦在沿海地区的水域中快速繁殖，已开始影响当地的水生生态系统和航运。
+                            需要及时清理和控制其扩散。
+                        </p>
+                    </div>
+
+                    <div class="species-item">
+                        <div class="species-header">
+                            <h3 class="species-name">加拿大一枝黄花 (Solidago canadensis)</h3>
+                            <span class="risk-badge risk-medium">中风险</span>
+                        </div>
+                        <div class="species-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>发现地点：贵港市港北区、玉林市玉州区</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>发现时间：2024年12月18日</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>潜在危害：生物多样性减少、本地植物竞争</span>
+                            </div>
+                        </div>
+                        <p class="species-description">
+                            加拿大一枝黄花在广西多个地区发现，具有较强的竞争能力，会排挤本地植物，
+                            影响生物多样性。需要加强监测和防控。
+                        </p>
+                    </div>
+
+                    <div class="species-item">
+                        <div class="species-header">
+                            <h3 class="species-name">紫茎泽兰 (Ageratina adenophora)</h3>
+                            <span class="risk-badge risk-low">低风险</span>
+                        </div>
+                        <div class="species-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>发现地点：百色市右江区、河池市金城江区</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>发现时间：2024年12月25日</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>潜在危害：山区生态系统影响</span>
+                            </div>
+                        </div>
+                        <p class="species-description">
+                            紫茎泽兰在广西山区发现，适应性强，会抑制其他植物生长。
+                            虽然风险等级较低，但仍需要持续监测。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下一步监测建议 -->
+            <div class="report-section">
+                <h2 class="section-title">💡 下一步监测建议</h2>
+                <div class="recommendations">
+                    <div class="recommendation-item">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>加强重点区域监测</h4>
+                            <p>针对新发现的高风险物种，在南宁、桂林、柳州等重点城市增加监测点位，
+                               建立更密集的监测网络，提高发现和预警能力。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-item">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>建立快速响应机制</h4>
+                            <p>制定针对红火蚁、福寿螺等高风险物种的应急防控预案，
+                               建立快速响应队伍，确保在发现后能够及时采取防控措施。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-item">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>加强公众宣传教育</h4>
+                            <p>通过多种渠道向公众宣传外来物种的危害和识别方法，
+                               鼓励公众参与监测和举报，形成全社会共同防控的局面。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-item">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h4>完善数据管理系统</h4>
+                            <p>建立完善的外来物种监测数据库，实现数据的实时更新和共享，
+                               为科学决策提供有力支撑。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

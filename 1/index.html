@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广西外来物种入侵与智能监测平台</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=7a9e95412fc41f5eca53884cb94c6f55"></script>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>生态哨兵</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link active">首页</a></li>
+                <li><a href="#monitoring" class="nav-link">智能监测</a></li>
+                <li><a href="#data" class="nav-link">数据可视化</a></li>
+                <li><a href="#warning" class="nav-link">预警系统</a></li>
+                <li><a href="#knowledge" class="nav-link">知识库</a></li>
+                <li><a href="#reports" class="nav-link">报告中心</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页部分 -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">广西外来物种入侵与智能监测平台</h1>
+            <p class="hero-subtitle">运用人工智能技术，守护广西生态安全</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number">156</div>
+                    <div class="stat-label">监测物种</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">2,847</div>
+                    <div class="stat-label">监测点位</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">98.5%</div>
+                    <div class="stat-label">识别准确率</div>
+                </div>
+            </div>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="scrollToSection('monitoring')">
+                    <i class="fas fa-search"></i> 开始监测
+                </button>
+                <button class="btn btn-secondary" onclick="scrollToSection('data')">
+                    <i class="fas fa-chart-line"></i> 查看数据
+                </button>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="floating-card">
+                <i class="fas fa-leaf"></i>
+                <h3>实时监测</h3>
+                <p>24/7不间断监控</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 智能监测部分 -->
+    <section id="monitoring" class="monitoring">
+        <div class="container">
+            <h2 class="section-title">智能监测系统</h2>
+            <div class="monitoring-grid">
+                <div class="monitoring-card">
+                    <div class="card-header">
+                        <i class="fas fa-camera"></i>
+                        <h3>图像识别</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>上传物种图片，AI自动识别外来入侵物种</p>
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>点击或拖拽上传图片</p>
+                            <input type="file" id="imageInput" accept="image/*" hidden>
+                        </div>
+                        <div class="result-area" id="resultArea" style="display: none;">
+                            <div class="result-content">
+                                <img id="resultImage" src="" alt="识别结果">
+                                <div class="result-info">
+                                    <h4 id="speciesName"></h4>
+                                    <p id="speciesInfo"></p>
+                                    <div class="confidence">
+                                        <span>置信度: </span>
+                                        <span id="confidence"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="monitoring-card">
+                    <div class="card-header">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <h3>地理定位</h3>
+                    </div>
+                    <div class="card-content">
+                        <div id="map" class="map-container"></div>
+                        <div class="location-info">
+                            <p><i class="fas fa-location-dot"></i> 当前监测区域: 广西壮族自治区</p>
+                            <p><i class="fas fa-clock"></i> 最后更新: <span id="lastUpdate"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="monitoring-card">
+                    <div class="card-header">
+                        <i class="fas fa-bell"></i>
+                        <h3>实时预警</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="alert-list">
+                            <div class="alert-item high">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div class="alert-content">
+                                    <h4>高风险预警</h4>
+                                    <p>南宁市发现红火蚁入侵</p>
+                                    <span class="alert-time">2小时前</span>
+                                </div>
+                            </div>
+                            <div class="alert-item medium">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <div class="alert-content">
+                                    <h4>中风险预警</h4>
+                                    <p>桂林市发现福寿螺繁殖</p>
+                                    <span class="alert-time">5小时前</span>
+                                </div>
+                            </div>
+                            <div class="alert-item low">
+                                <i class="fas fa-info-circle"></i>
+                                <div class="alert-content">
+                                    <h4>低风险提醒</h4>
+                                    <p>柳州市发现水葫芦扩散</p>
+                                    <span class="alert-time">1天前</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据可视化部分 -->
+    <section id="data" class="data-visualization">
+        <div class="container">
+            <h2 class="section-title">数据可视化</h2>
+            <div class="data-controls">
+                <button class="btn btn-primary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> 刷新数据
+                </button>
+                <button class="btn btn-outline" onclick="exportChartData()">
+                    <i class="fas fa-download"></i> 导出数据
+                </button>
+                <button class="btn btn-secondary" onclick="initializeCharts()">
+                    <i class="fas fa-chart-bar"></i> 重新加载图表
+                </button>
+                <div class="data-info">
+                    <span><i class="fas fa-clock"></i> 最后更新: <span id="dataLastUpdate"></span></span>
+                    <span><i class="fas fa-info-circle"></i> 数据每15秒自动更新</span>
+                </div>
+            </div>
+            <div class="data-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>物种分布统计</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot red"></span>红火蚁</span>
+                            <span class="legend-item"><span class="legend-dot orange"></span>福寿螺</span>
+                            <span class="legend-item"><span class="legend-dot green"></span>水葫芦</span>
+                        </div>
+                    </div>
+                    <canvas id="speciesChart"></canvas>
+                    <div class="chart-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">总监测点位</span>
+                            <span class="summary-value">100</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">活跃物种</span>
+                            <span class="summary-value">6</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>月度监测趋势</h3>
+                        <div class="chart-controls">
+                            <select id="trendPeriod" onchange="updateTrendChart()">
+                                <option value="year">年度趋势</option>
+                                <option value="quarter">季度趋势</option>
+                                <option value="month">月度趋势</option>
+                            </select>
+                        </div>
+                    </div>
+                    <canvas id="trendChart"></canvas>
+                    <div class="chart-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">本月发现</span>
+                            <span class="summary-value" id="currentMonthCount">45</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">环比增长</span>
+                            <span class="summary-value positive">+12%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>风险等级分布</h3>
+                        <div class="risk-indicator">
+                            <span class="risk-high">极高风险: 3种</span>
+                            <span class="risk-medium">中风险: 15种</span>
+                        </div>
+                    </div>
+                    <canvas id="riskChart"></canvas>
+                    <div class="chart-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">总物种数</span>
+                            <span class="summary-value">50</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">高风险占比</span>
+                            <span class="summary-value danger">22%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-card regional-cards">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> 重点区域入侵情况</h3>
+                        <div class="regional-summary">
+                            <span>覆盖广西8个重点城市</span>
+                        </div>
+                    </div>
+                    <div class="regional-grid">
+                        <div class="regional-card" data-city="南宁市">
+                            <div class="city-name">南宁市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">5 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">28 个</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="regional-card" data-city="桂林市">
+                            <div class="city-name">桂林市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">4 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">22 个</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="regional-card" data-city="柳州市">
+                            <div class="city-name">柳州市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">3 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">18 个</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="regional-card" data-city="北海市">
+                            <div class="city-name">北海市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">3 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">15 个</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="regional-card" data-city="梧州市">
+                            <div class="city-name">梧州市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">2 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">12 个</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="regional-card" data-city="防城港市">
+                            <div class="city-name">防城港市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">2 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">10 个</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="regional-card" data-city="钦州市">
+                            <div class="city-name">钦州市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">2 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">8 个</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="regional-card" data-city="贵港市">
+                            <div class="city-name">贵港市</div>
+                            <div class="city-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">高风险物种</span>
+                                    <span class="stat-value">2 种</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">监测点</span>
+                                    <span class="stat-value">8 个</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">总监测点位</span>
+                            <span class="summary-value">121</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">高风险物种</span>
+                            <span class="summary-value">23</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 预警系统部分 -->
+    <section id="warning" class="warning-system">
+        <div class="container">
+            <h2 class="section-title">智能预警系统</h2>
+            <div class="warning-grid">
+                <div class="warning-card">
+                    <div class="warning-header high">
+                        <i class="fas fa-fire"></i>
+                        <h3>高风险物种</h3>
+                    </div>
+                    <div class="species-list">
+                        <div class="species-item">
+                            <img src="红火蚁.jpg" alt="红火蚁" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2Y0ZjRmNCIvPjx0ZXh0IHg9IjUwIiB5PSI1NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7lm77niYc8L3RleHQ+PC9zdmc+'">
+                            <div class="species-info">
+                                <h4>红火蚁</h4>
+                                <p>入侵等级: 极高</p>
+                                <span class="risk-badge high">高风险</span>
+                            </div>
+                        </div>
+                        <div class="species-item">
+                            <div class="species-placeholder">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="species-info">
+                                <h4>福寿螺</h4>
+                                <p>入侵等级: 高</p>
+                                <span class="risk-badge high">高风险</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-card">
+                    <div class="warning-header medium">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>中风险物种</h3>
+                    </div>
+                    <div class="species-list">
+                        <div class="species-item">
+                            <div class="species-placeholder">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="species-info">
+                                <h4>水葫芦</h4>
+                                <p>入侵等级: 中</p>
+                                <span class="risk-badge medium">中风险</span>
+                            </div>
+                        </div>
+                        <div class="species-item">
+                            <div class="species-placeholder">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="species-info">
+                                <h4>加拿大一枝黄花</h4>
+                                <p>入侵等级: 中</p>
+                                <span class="risk-badge medium">中风险</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-card">
+                    <div class="warning-header low">
+                        <i class="fas fa-info-circle"></i>
+                        <h3>低风险物种</h3>
+                    </div>
+                    <div class="species-list">
+                        <div class="species-item">
+                            <div class="species-placeholder">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="species-info">
+                                <h4>紫茎泽兰</h4>
+                                <p>入侵等级: 低</p>
+                                <span class="risk-badge low">低风险</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 知识库部分 -->
+    <section id="knowledge" class="knowledge-base">
+        <div class="container">
+            <h2 class="section-title">外来物种知识库</h2>
+            <div class="search-container">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="搜索外来物种信息..." autocomplete="off">
+                    <button id="searchBtn"><i class="fas fa-search"></i></button>
+                    <button id="voiceSearchBtn" class="voice-btn"><i class="fas fa-microphone"></i></button>
+                </div>
+                
+                <!-- 搜索建议下拉框 -->
+                <div id="searchSuggestions" class="search-suggestions-dropdown" style="display: none;">
+                    <div class="suggestion-header">
+                        <span>搜索建议</span>
+                    </div>
+                    <div id="suggestionList" class="suggestion-list">
+                        <!-- 动态生成建议项 -->
+                    </div>
+                </div>
+                
+                <!-- 热门搜索标签 -->
+                <div class="hot-searches">
+                    <span class="hot-label">热门搜索：</span>
+                    <button class="hot-tag" onclick="quickSearch('红火蚁')">红火蚁</button>
+                    <button class="hot-tag" onclick="quickSearch('福寿螺')">福寿螺</button>
+                    <button class="hot-tag" onclick="quickSearch('水葫芦')">水葫芦</button>
+                    <button class="hot-tag" onclick="quickSearch('加拿大一枝黄花')">加拿大一枝黄花</button>
+                    <button class="hot-tag" onclick="quickSearch('紫茎泽兰')">紫茎泽兰</button>
+                </div>
+            </div>
+            
+            <!-- 搜索结果页面 -->
+            <div id="searchResults" class="search-results" style="display: none;">
+                <div class="search-results-header">
+                    <div class="search-info">
+                        <h2 id="searchResultsTitle">搜索结果</h2>
+                        <span id="searchResultsCount" class="results-count">找到约 0 条结果</span>
+                    </div>
+                    <div class="search-filters">
+                        <select id="resultTypeFilter">
+                            <option value="all">全部类型</option>
+                            <option value="species">物种信息</option>
+                            <option value="distribution">分布信息</option>
+                            <option value="control">防控方法</option>
+                            <option value="research">研究文献</option>
+                            <option value="news">新闻资讯</option>
+                        </select>
+                        <select id="sortFilter">
+                            <option value="relevance">按相关性</option>
+                            <option value="time">按时间</option>
+                            <option value="popularity">按热度</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 快速概览 -->
+                <div id="quickOverview" class="quick-overview">
+                    <!-- 动态生成概览信息 -->
+                </div>
+                
+                <!-- 搜索结果列表 -->
+                <div id="searchResultsList" class="search-results-list">
+                    <!-- 动态生成搜索结果 -->
+                </div>
+                
+                <!-- 分页控件 -->
+                <div id="pagination" class="pagination">
+                    <!-- 动态生成分页 -->
+                </div>
+            </div>
+            <div class="knowledge-grid">
+                <div class="knowledge-card" data-species="红火蚁">
+                    <div class="card-header">
+                        <div class="species-icon">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="species-name">红火蚁</h3>
+                        <p class="species-description">原产于南美洲，具有极强的攻击性和繁殖能力，对生态系统和人类健康造成严重威胁。</p>
+                        <div class="species-tags">
+                            <span class="tag category">昆虫类</span>
+                            <span class="tag risk-level high">极高风险</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" data-species="福寿螺">
+                    <div class="card-header">
+                        <div class="species-icon">
+                            <i class="fas fa-fish"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="species-name">福寿螺</h3>
+                        <p class="species-description">原产于南美洲，繁殖速度快，对水稻等农作物造成严重危害，同时是寄生虫的中间宿主。</p>
+                        <div class="species-tags">
+                            <span class="tag category">软体动物</span>
+                            <span class="tag risk-level medium">高风险</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" data-species="水葫芦">
+                    <div class="card-header">
+                        <div class="species-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="species-name">水葫芦</h3>
+                        <p class="species-description">原产于南美洲，生长迅速，会堵塞河道，影响航运和水生生态系统。</p>
+                        <div class="species-tags">
+                            <span class="tag category">水生植物</span>
+                            <span class="tag risk-level medium">中风险</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" data-species="加拿大一枝黄花">
+                    <div class="card-header">
+                        <div class="species-icon">
+                            <i class="fas fa-flower"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="species-name">加拿大一枝黄花</h3>
+                        <p class="species-description">原产于北美，繁殖能力强，会排挤本地植物，影响生物多样性。</p>
+                        <div class="species-tags">
+                            <span class="tag category">草本植物</span>
+                            <span class="tag risk-level medium">中风险</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" data-species="紫茎泽兰">
+                    <div class="card-header">
+                        <div class="species-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="species-name">紫茎泽兰</h3>
+                        <p class="species-description">原产于南美洲，生长迅速，会排挤本地植物，影响生态系统的稳定性。</p>
+                        <div class="species-tags">
+                            <span class="tag category">草本植物</span>
+                            <span class="tag risk-level low">中风险</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-card" data-species="巴西龟">
+                    <div class="card-header">
+                        <div class="species-icon">
+                            <i class="fas fa-frog"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="species-name">巴西龟</h3>
+                        <p class="species-description">原产于南美洲，适应性强，会与本地龟类竞争资源，影响本地生态系统。</p>
+                        <div class="species-tags">
+                            <span class="tag category">爬行动物</span>
+                            <span class="tag risk-level medium">中风险</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 报告中心部分 -->
+    <section id="reports" class="reports">
+        <div class="container">
+            <h2 class="section-title">监测报告中心</h2>
+            <div class="reports-grid">
+                <div class="report-card">
+                    <div class="report-header">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>月度监测报告</h3>
+                    </div>
+                    <div class="report-content">
+                        <p>2024年12月广西外来物种监测报告</p>
+                        <div class="report-stats">
+                            <div class="stat">
+                                <span class="stat-number">23</span>
+                                <span class="stat-label">新发现物种</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">156</span>
+                                <span class="stat-label">监测点位</span>
+                            </div>
+                        </div>
+                        <a href="monthly-report.html" class="btn btn-outline">查看详情</a>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-header">
+                        <i class="fas fa-chart-bar"></i>
+                        <h3>数据分析报告</h3>
+                    </div>
+                    <div class="report-content">
+                        <p>外来物种入侵趋势分析报告</p>
+                        <div class="report-stats">
+                            <div class="stat">
+                                <span class="stat-number">+15%</span>
+                                <span class="stat-label">增长率</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">8</span>
+                                <span class="stat-label">重点区域</span>
+                            </div>
+                        </div>
+                        <a href="analysis-report.html" class="btn btn-outline">查看详情</a>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>预警报告</h3>
+                    </div>
+                    <div class="report-content">
+                        <p>高风险区域预警分析报告</p>
+                        <div class="report-stats">
+                            <div class="stat">
+                                <span class="stat-number">5</span>
+                                <span class="stat-label">高风险区</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">12</span>
+                                <span class="stat-label">预警事件</span>
+                            </div>
+                        </div>
+                        <a href="warning-report.html" class="btn btn-outline">查看详情</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>生态哨兵</h3>
+                    <p>运用先进的人工智能技术，为广西生态安全保驾护航</p>
+                </div>
+                <div class="footer-section">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="#monitoring">智能监测</a></li>
+                        <li><a href="#data">数据可视化</a></li>
+                        <li><a href="#warning">预警系统</a></li>
+                        <li><a href="#knowledge">知识库</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>联系我们</h4>
+                    <p><i class="fas fa-phone"></i> 0771-1234567</p>
+                    <p><i class="fas fa-envelope"></i> info@ecosentinel.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> 广西南宁市青秀区</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 广西外来物种入侵与智能监测平台. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
